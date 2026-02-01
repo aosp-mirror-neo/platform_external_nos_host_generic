@@ -44,6 +44,9 @@ service Avb {
   rpc GetResetChallenge (GetResetChallengeRequest) returns (GetResetChallengeResponse);
   rpc ProductionResetTest (ProductionResetTestRequest) returns (ProductionResetTestResponse);
   rpc GetCarrierLockName (GetCarrierLockNameRequest) returns (GetCarrierLockNameResponse);
+  rpc GetDevinfoConfig (GetDevinfoConfigRequest) returns (GetDevinfoConfigResponse);
+  rpc ReadDevinfo (ReadDevinfoRequest) returns (ReadDevinfoResponse);
+  rpc WriteDevinfo (WriteDevinfoRequest) returns (WriteDevinfoResponse);
 }
 
 enum LockIndex {
@@ -199,4 +202,38 @@ message GetCarrierLockNameRequest {}
 
 message GetCarrierLockNameResponse {
   string name = 1;
+}
+
+enum DevinfoStatus {
+  OK = 0;
+  INVALID_SLOT_ID = 1;
+  INVALID_CONTENT_SIZE = 2;
+  FILE_ERROR = 5;
+}
+
+// GetDevinfoConfig
+message GetDevinfoConfigRequest {}
+message GetDevinfoConfigResponse {
+  DevinfoStatus status = 1;
+  uint32 version = 2;
+  uint32 slot_size = 3;
+  uint32 slot_count = 4;
+}
+
+// ReadDevinfo
+message ReadDevinfoRequest {
+  uint32 slot_id = 1;
+}
+message ReadDevinfoResponse {
+  DevinfoStatus status = 1;
+  bytes slot_content = 2;
+}
+
+// WriteDevinfo
+message WriteDevinfoRequest {
+  uint32 slot_id = 1;
+  bytes slot_content = 2;
+}
+message WriteDevinfoResponse {
+  DevinfoStatus status = 1;
 }
