@@ -47,6 +47,7 @@ service Avb {
   rpc GetDevinfoConfig (GetDevinfoConfigRequest) returns (GetDevinfoConfigResponse);
   rpc ReadDevinfo (ReadDevinfoRequest) returns (ReadDevinfoResponse);
   rpc WriteDevinfo (WriteDevinfoRequest) returns (WriteDevinfoResponse);
+  rpc WipeDevinfo (WipeDevinfoRequest) returns (WipeDevinfoResponse);
 }
 
 enum LockIndex {
@@ -235,5 +236,11 @@ message WriteDevinfoRequest {
   bytes slot_content = 2;
 }
 message WriteDevinfoResponse {
+  DevinfoStatus status = 1;
+}
+
+// WipeDevinfo
+message WipeDevinfoRequest {}
+message WipeDevinfoResponse {
   DevinfoStatus status = 1;
 }
