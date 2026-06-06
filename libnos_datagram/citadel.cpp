@@ -65,6 +65,7 @@ struct gsa_ioc_nos_call_req {
                          struct gsa_ioc_nos_call_req)
 /*****************************************************************************/
 
+// TODO(b/432535134): Drop DEV_CITADEL, s/DEV_DAUNTLESS/DEV_GSC/g
 #define DEV_CITADEL   "/dev/citadel0"
 #define DEV_DAUNTLESS "/dev/gsc0"
 
@@ -109,7 +110,8 @@ static int read_datagram(void *ctx, uint32_t command, uint8_t *buf, uint32_t len
 
     ret = ioctl(fd, CITADEL_IOC_TPM_DATAGRAM, &dg);
     if (ret < 0) {
-        ALOGE("can't send spi message: %s", strerror(errno));
+        if (errno != EAGAIN)
+            ALOGE("can't send spi message: %s", strerror(errno));
         ret = -errno;
         goto out;
     }
@@ -161,7 +163,8 @@ static int write_datagram(void *ctx, uint32_t command, const uint8_t *buf, uint3
 
     ret = ioctl(fd, CITADEL_IOC_TPM_DATAGRAM, &dg);
     if (ret < 0) {
-        ALOGE("can't send spi message: %s", strerror(errno));
+        if (errno != EAGAIN)
+            ALOGE("can't send spi message: %s", strerror(errno));
         ret = -errno;
         goto out;
     }
@@ -330,7 +333,11 @@ exit:
       return -errno;
   }
 
-  ALOGD("App 0x%02x returning 0x%x", app_id, *status_code);
+  // the status_code is meaningful only when the call succeeded.
+  if (ret >= 0) {
+    ALOGD("App 0x%02x returning 0x%x", app_id, *status_code);
+  }
+
   return ret;
 }
 
@@ -338,6 +345,7 @@ static const char *default_device(void) {
     struct stat statbuf;
     int rv;
 
+    // TODO(b/432535134): Citadel is EOLed now
     rv = stat(DEV_CITADEL, &statbuf);
     if (!rv) {
         return DEV_CITADEL;
@@ -348,7 +356,7 @@ static const char *default_device(void) {
         return DEV_DAUNTLESS;
     }
 
-    return 0;
+    return NULL;
 }
 
 int nos_device_open(const char *device_name, struct nos_device *dev) {
@@ -359,22 +367,23 @@ int nos_device_open(const char *device_name, struct nos_device *dev) {
     }
 
     if (!device_name) {
-      ALOGE("can't find device node\n");
-      return -ENODEV;
+      ALOGE("Can't find kernel device node: %s", strerror(errno));
+      return errno;
     }
 
     fd = open(device_name, O_RDWR);
     if (fd < 0) {
-        ALOGE("can't open device \"%s\": %s", device_name, strerror(errno));
-        return -errno;
+      ALOGE("Can't open kernel device node \"%s\": %s", device_name,
+            strerror(errno));
+      return errno;
     }
 
     /* Our context is just a pointer to an int holding the fd */
     new_ctx = (int *)malloc(sizeof(int));
     if (!new_ctx) {
-        ALOGE("can't malloc new ctx: %s", strerror(errno));
-        close(fd);
-        return -ENOMEM;
+      ALOGE("Can't malloc new ctx: %s", strerror(errno));
+      close(fd);
+      return errno;
     }
     *new_ctx = fd;
 
