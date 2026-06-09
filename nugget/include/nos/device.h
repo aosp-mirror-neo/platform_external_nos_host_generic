@@ -16,9 +16,7 @@
 #ifndef NOS_DEVICE_H
 #define NOS_DEVICE_H
 
-#ifdef ANDROID
 #include <stdbool.h>
-#endif
 #include <stdint.h>
 
 #ifdef __cplusplus
@@ -73,27 +71,27 @@ struct nos_device_ops {
    */
   void (*close)(void *ctx);
 
-#ifdef ANDROID
   /**
-   * one_pass_call: sending whole data payload directly to GSA FW
-   * and rely on GSA libnos_transport library to communicate with GSC.
+   * If `use_one_pass_call` is true, Defers handling of nos_application_call()
+   * to within this function instead of using the write/read datagram functions
+   * present in the current nos_device handle to perform it using the transport
+   * protocol.
+   *
+   * How/when `use_one_pass_call` gets set (i.e. by nos_device_open() and/or
+   * explicitly by the caller) is implementation-dependent.
    *
    * Return 0 on success. A negative value on I/O failure.
    */
-  int (*one_pass_call)(void *ctx, uint8_t app_id, uint16_t params,
-                       const uint8_t *args, uint32_t arg_len,
-                       uint8_t *reply, uint32_t *reply_len,
-                       uint32_t *status_code);
-#endif
+  int (*one_pass_call)(void* ctx, uint8_t app_id, uint16_t params,
+                       const uint8_t* args, uint32_t arg_len, uint8_t* reply,
+                       uint32_t* reply_len, uint32_t* status_code);
 };
 
 struct nos_device {
   void *ctx;
   struct nos_device_ops ops;
   uint32_t config;
-#ifdef ANDROID
   bool use_one_pass_call;
-#endif
 };
 
 /*

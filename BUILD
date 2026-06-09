@@ -10,6 +10,7 @@ cc_library(
         "nugget/include/flash_layout.h",
         "nugget/include/keymaster.h",
         "nugget/include/nos/device.h",
+        "nugget/include/nos/secure_transport_device.h",
         "nugget/include/signed_header.h",
     ],
     deps = [

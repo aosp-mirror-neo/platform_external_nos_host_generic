@@ -478,7 +478,6 @@ uint32_t nos_call_application(const struct nos_device *dev,
     return APP_ERROR_IO;
   }
 
-#ifdef ANDROID
   if (!dev) {
     NLOGE("Invalid args to %s()", __func__);
     return APP_ERROR_IO;
@@ -495,7 +494,6 @@ uint32_t nos_call_application(const struct nos_device *dev,
 
     return status_code;
   }
-#endif
 
   NLOGD("Calling App 0x%02x with params 0x%04x", app_id, params);
 
